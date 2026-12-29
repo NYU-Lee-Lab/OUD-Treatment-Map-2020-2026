@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OUD treatment evidence map, 2020–2026 update</title>
+<meta name="claude:search" content="An interactive evidence map of opioid use disorder treatment studies published since mid-2020, updating a 2022 evidence map. A bubble grid crosses interventions with clinical outcomes; clicking a bubble lists the matching PubMed studies, with filters for study design, region, funding, setting, population, sample size and year. Includes a literature flow diagram and a comparison with the original map. Similar to a systematic-review gap map.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111418,#eef1f5);--mute:light-dark(#5b6470,#9aa4b2);--line:light-dark(#e3e6ea,#262c35);--card:light-dark(#f5f6f8,#161b22);--red:#e6261f;--blue:#0a5cff;--amber:#ffb400;--green:#00a05a;--acc:var(--blue)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.08;margin:0}h2{font-size:clamp(24px,3.4vw,34px);margin-bottom:10px}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}a{color:var(--blue)}
+pre,.scroll{overflow-x:auto}button,select,input{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.muted{color:var(--mute)}section{padding:44px 0;border-top:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:34px 0 26px;position:relative}
+header .rail{height:10px;display:grid;grid-template-columns:3fr 1fr 1fr 1.2fr;margin-bottom:26px}
+header .rail i:nth-child(1){background:var(--blue)}header .rail i:nth-child(2){background:var(--red)}header .rail i:nth-child(3){background:var(--amber)}header .rail i:nth-child(4){background:var(--green)}
+header h1{font-size:clamp(30px,4.8vw,50px);max-width:20ch}
+header p.lede{font-size:17px;max-width:68ch;margin:14px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0;margin-top:26px;border-top:3px solid var(--ink)}
+.kpis div{padding:14px 16px 4px 0}.kpis b{display:block;font-size:clamp(30px,4vw,42px);font-weight:800;line-height:1}
+.kpis span{font-size:14px;color:var(--mute)}
+.note{font-size:14px;color:var(--mute);margin-top:16px;max-width:90ch}
+</style>
+<header class="w">
+  <div class="rail" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <h1>Opioid use disorder treatment research has roughly doubled since the 2022 map</h1>
+  <p class="lede">This update reruns the search strategy from Sugarman et al. (<i>Drug Alcohol Depend</i> 2022), which mapped 1,950 studies from 1969 to June 2020. It covers MEDLINE records added from June 2020 to December 2026, screened and coded against the same inclusion criteria and the same intervention-by-outcome grid.</p>
+  <div class="kpis" id="kpis"><div><b>22,493</b><span>PubMed records screened</span></div><div><b id="k-inc">4,590</b><span>studies included</span></div><div><b id="k-rct">…</b><span>randomized trials</span></div><div><b id="k-sr">…</b><span>systematic reviews / meta-analyses</span></div></div>
+  <p class="note">Screening and coding were automated from titles, abstracts and PubMed indexing, then checked by hand on random samples (about 80–85% of sampled includes were clearly in scope). Treat counts as approximate and verify individual studies. See <a href="#methods">Methods and deviations</a>.</p>
+</header>
+
+<style>
+#map{padding-top:30px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
+.tabs button{border:2px solid var(--ink);background:none;border-radius:999px;padding:9px 16px;min-height:44px;font-weight:600;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tabs button .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:0}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.filters label{font-size:13px;color:var(--mute);display:grid;gap:3px}
+.filters select,.filters input{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0 12px;font-size:15px}
+.bar button{min-height:40px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 12px;cursor:pointer}
+.grid{display:grid;width:max-content;font-size:13px}
+.grid .h{writing-mode:vertical-rl;transform:rotate(180deg);height:168px;padding:6px 0;text-align:left;justify-self:center;cursor:pointer;color:var(--ink)}
+.grid .h.on,.grid .rl.on{color:var(--acc);font-weight:800}
+.grid .grp{grid-column:1/-1;font-weight:800;font-size:12px;color:var(--mute);padding:10px 0 2px;border-bottom:1px solid var(--line)}
+.grid .rl{padding:0 10px 0 0;display:flex;align-items:center;justify-content:space-between;gap:8px;height:34px;cursor:pointer;border-bottom:1px solid var(--line);white-space:nowrap}
+.grid .rl em{font-style:normal;color:var(--mute);font-size:12px}
+.grid .c{width:34px;height:34px;display:grid;place-items:center;border-bottom:1px solid var(--line);border-left:1px solid var(--line);cursor:pointer;background:none;padding:0}
+.grid .c i{display:block;border-radius:50%;background:var(--acc)}
+.grid .c.sel{background:color-mix(in srgb,var(--acc) 18%,transparent)}
+.grid .c:hover{background:var(--card)}
+.legend{display:flex;gap:16px;align-items:center;font-size:13px;color:var(--mute);margin-top:10px;flex-wrap:wrap}
+.legend i{display:inline-block;border-radius:50%;background:var(--acc);vertical-align:middle;margin-right:5px}
+</style>
+<section id="map" class="w">
+  <h2>Evidence map: interventions by outcomes</h2>
+  <p class="muted" style="margin:0 0 6px;max-width:80ch">Bubble size shows how many studies report that intervention–outcome pair. Click a bubble, row or column to list the studies below. One study can sit in several cells.</p>
+  <div class="tabs" id="tabs" role="group" aria-label="Treatment domain"></div>
+  <div class="filters" id="filters"></div>
+  <div class="bar"><b id="count">Loading 4,590 studies…</b><span id="selnote" class="muted"></span><button id="clear" type="button">Clear selection and filters</button></div>
+  <div class="scroll"><div class="grid" id="grid"></div></div>
+  <div class="legend" id="legend"></div>
+</section>
+
+<style>
+#list ol{list-style:none;padding:0;margin:0}
+#list li{padding:14px 0;border-bottom:1px solid var(--line)}
+#list li a.t{font-weight:600;color:var(--ink);text-decoration:none}#list li a.t:hover{color:var(--blue);text-decoration:underline}
+#list .m{font-size:14px;color:var(--mute);margin-top:3px}
+#list .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#list .tags span{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+#list .tags span.d{border-color:var(--acc)}
+.pager{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.pager button{min-height:44px;min-width:44px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 14px;cursor:pointer}
+</style>
+<section id="list" class="w">
+  <h2 id="listh">Studies</h2>
+  <div class="bar"><span id="listnote" class="muted"></span><button id="copy" type="button">Copy filtered list (CSV)</button><span id="copied" class="muted" aria-live="polite"></span></div>
+  <ol id="studies"></ol>
+  <div class="pager"><button id="prev" type="button" aria-label="Previous page">←</button><span id="page" class="muted"></span><button id="next" type="button" aria-label="Next page">→</button></div>
+</section>
+
+<style>
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:34px}
+.cmp h3{font-size:19px;margin-bottom:12px}
+.row{display:grid;grid-template-columns:minmax(0,9.5em) 1fr;gap:10px;align-items:center;margin:10px 0}
+.row .lab{font-size:14px;font-weight:600}
+.bars{display:grid;gap:3px}
+.bars div{height:16px;display:flex;align-items:center;font-size:12px;white-space:nowrap}
+.bars div i{display:block;height:100%;margin-right:6px}
+.bars .o i{background:var(--mute);opacity:.45}.bars .n i{background:var(--blue)}
+.key{font-size:13px;color:var(--mute);display:flex;gap:16px;flex-wrap:wrap}.key i{display:inline-block;width:14px;height:10px;margin-right:5px}
+.trend{display:flex;align-items:flex-end;gap:6px;height:150px;margin-top:16px;border-bottom:2px solid var(--ink)}
+.trend div{flex:1;background:var(--blue);position:relative;min-height:2px}
+.trend div span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:12px;font-weight:600}
+.trend div em{position:absolute;top:100%;left:50%;transform:translateX(-50%);font-size:12px;font-style:normal;color:var(--mute);margin-top:4px}
+</style>
+<section id="compare" class="w">
+  <h2>Buprenorphine has overtaken methadone; access and initiation are now the most-studied outcome</h2>
+  <p class="muted" style="max-width:80ch;margin-top:0">The 2022 map's counts cover 51 years (1969–June 2020). This update covers about six and a half years. Outcome labels match the original where it had them; the 2022 paper did not report counts for naloxone, digital care, access, overdose or mortality, so only this update's bars appear for those.</p>
+  <div class="key"><span><i style="background:var(--mute);opacity:.45"></i>2022 map, 1969–2020</span><span><i style="background:var(--blue)"></i>This update, 2020–2026</span></div>
+  <div class="cmp">
+    <div><h3>Interventions</h3><div id="cmp-iv"></div></div>
+    <div><h3>Outcomes</h3><div id="cmp-out"></div></div>
+  </div>
+  <h3 style="margin-top:30px;font-size:19px">Included studies by publication year</h3>
+  <div class="trend" id="trend"></div><div style="height:26px"></div>
+  <p class="muted" style="font-size:14px">2020 counts only records added to PubMed from June onward. 2026 runs to mid-December; the few 2027 records are articles already issued ahead of print.</p>
+</section>
+
+<style>
+.flow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 24px;max-width:980px}
+.flow .box{border:2px solid var(--ink);border-radius:10px;padding:14px 16px}
+.flow .box b{font-size:26px;font-weight:800;display:block;line-height:1.1}
+.flow .x{border-color:var(--red)}.flow .p{border-style:dashed;border-color:var(--mute)}
+.flow ul{margin:6px 0 0;padding-left:18px;font-size:14px}
+.flow .lbl{grid-column:1/-1;font-weight:800;font-size:13px;color:var(--mute);margin-top:6px}
+@media(max-width:640px){.flow{grid-template-columns:1fr}}
+</style>
+<section id="flow" class="w">
+  <h2>Literature flow</h2>
+  <div class="flow" id="flowbox">
+    <div class="lbl">Identification</div>
+    <div class="box"><b>22,552</b>PubMed/MEDLINE records from the Appendix A strategy, entered June 1, 2020 to December 17, 2026, English only<br><span class="muted" style="font-size:14px">22,493 unique after removing duplicates across date ranges</span></div>
+    <div class="box p"><b>24,895</b>Embase records (Ovid, same window, English, articles and reviews, not marked as MEDLINE): <b style="display:inline;font-size:inherit">searched but not yet exported or screened</b>. PsycInfo, CENTRAL and Web of Science were not searched.</div>
+    <div class="lbl">Title/abstract screening</div>
+    <div class="box"><b>22,493</b>records screened by two independent rule-based passes (MeSH and metadata; title and abstract text), with conflicts adjudicated</div>
+    <div class="box x"><b>17,903</b>excluded<ul id="exr"></ul></div>
+    <div class="lbl">Included</div>
+    <div class="box" style="border-color:var(--blue)"><b>4,590</b>studies coded and mapped from title, abstract and PubMed metadata (no full-text review)</div>
+  </div>
+</section>
+
+<style>
+#methods p,#methods li{max-width:78ch}#methods h3{font-size:19px;margin:22px 0 8px}
+#methods code{font-size:14px;background:var(--card);padding:1px 5px;border-radius:4px}
+#methods pre{background:var(--card);padding:14px;border-radius:8px;font-size:13px;line-height:1.45}
+</style>
+<section id="methods" class="w">
+  <h2>Methods and deviations from the 2022 protocol</h2>
+  <h3>Same as the original</h3>
+  <ul>
+    <li>Search: the Appendix A Ovid MEDLINE strategy, translated line by line into PubMed syntax and limited to English.</li>
+    <li>Inclusion: human subjects; OUD patients, including neonates; treatment of OUD, opioid withdrawal or overdose; patient- or community-level outcomes. Designs: RCT, non-randomized trial, cohort, observational, cross-sectional, chart review, systematic review or meta-analysis.</li>
+    <li>Exclusion: animal or human-laboratory studies; diversion, treatment moderators, effects of opioids, drug safety, treatment side-effect management; protocols, ongoing studies, guidelines, opinion, narrative reviews, case reports.</li>
+    <li>Coordinates and filters: the original four domains (chronic care, maternal/fetal, withdrawal management, overdose reversal and prevention), the interventions-by-outcomes grid, and filters for design, region, funding, sample size and duration.</li>
+  </ul>
+  <h3>Different from the original, which you should know before citing counts</h3>
+  <ul>
+    <li><b>One database so far.</b> Only PubMed/MEDLINE was screened. Embase was searched through NYU's Ovid (24,895 candidate records) but not exported. PsycInfo, Cochrane CENTRAL, Web of Science and citation chasing were not done.</li>
+    <li><b>Automated screening instead of two human reviewers.</b> Two independent rule passes agreed on 77.6% of records both could decide. Conflicts went to a third, stricter rule. In a hand check of a random 40 includes, about 80–85% were clearly in scope. Misses among OUD-titled exclusions were rare in a sample of 30. Borderline areas: comorbidity studies in people on MOUD, provider-attitude studies, policy analyses.</li>
+    <li><b>No full-text review.</b> Codes come from titles and abstracts, so sample size (missing for 46%) and follow-up (missing for 72%) are often blank. Funding comes from PubMed grant fields and is incomplete for non-US funders. Systematic reviews were not rated with AMSTAR 2.</li>
+    <li><b>Expanded taxonomy.</b> Added interventions: extended-release buprenorphine, GLP-1 receptor agonists, ketamine/psychedelics, telehealth, harm reduction services, policy/regulation. Added outcomes: treatment initiation/access, overdose, mortality, healthcare utilization, crime/incarceration, quality of life, neonatal outcomes. Policy-level studies are tagged so you can exclude them, as the original did.</li>
+  </ul>
+  <h3>PubMed search (key lines)</h3>
+  <pre id="q">#1  proximity pairs: (opiate|opioid|heroin|narcotic) ~3 (abuse|dependence|disorder|misuse|withdrawal)[tiab] AND (therap*|treatment*)
+     OR (opiate|opioid) ~3 (substitution|replacement)[tiab]
+#2  "Opiate Substitution Treatment"[Mesh] OR "Narcotic Antagonists"[Mesh:noexp] OR "Buprenorphine"[Mesh:noexp]
+     OR "Naloxone"[Mesh:noexp] OR "Methadone"[Mesh:noexp]
+#3  buprenorphine|methadone|naloxone|naltrexone|suboxone|nalmefene [tiab/ot]
+#4  "Heroin Dependence"[Mesh] OR "Opioid-Related Disorders"[Mesh] OR "Opiate Substitution Treatment"[Mesh]
+     OR "Neonatal Abstinence Syndrome"[Mesh:noexp] OR "Substance Abuse, Intravenous"[Mesh:noexp]
+#5-6 proximity ~2 variants (incl. intravenous); #7-8 subsumed by #1/#2/#4
+#9  OR/1-8      #10-13  therapy subheadings + the appendix's trial/cohort filters (typos fixed)
+#15 #9 AND (#10 OR #11 OR #12 OR #13) AND english[la] AND 2020/06/01:3000[edat]</pre>
+  <p class="muted" style="font-size:14px">Source: Sugarman A, et al. Opioid use disorder treatments: an evidence map. Drug Alcohol Depend. 2022;241:109657. <a href="https://doi.org/10.1016/j.drugalcdep.2022.109657">doi:10.1016/j.drugalcdep.2022.109657</a>. Counts for the 2022 map are from that paper's abstract and Results.</p>
+</section>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const DCOL = ["var(--blue)","var(--red)","var(--amber)","var(--green)"];
+const EXR = [["Population not OUD",8332],["Animal or human-laboratory study",2413],["Not a treatment or intervention focus",2331],
+ ["Non-systematic review, opinion or guideline",1087],["Pain, analgesia or anesthesia focus",986],["No empirical data / wrong design",797],
+ ["Case report or series",564],["Out of scope (diversion, epidemiology, measurement, prediction)",539],["Protocol or ongoing study",442],
+ ["Effects of opioids or drug safety",239],["Editorial, letter, comment",173]];
+$("exr").innerHTML = EXR.map(([k,v]) => `<li>${v.toLocaleString()} — ${esc(k)}</li>`).join("");
+
+let M, D, dom = -1, selIv = null, selOut = null, page = 0;
+const F = {des:"", reg:"", fun:"", size:"", dur:"", set:"", pop:"", y0:"", y1:"", q:"", pol:"1"};
+const PER = 40;
+
+function filters(){
+  const sel = (id, lab, opts) => `<label>${lab}<select id="f-${id}"><option value="">All</option>${opts.map((o,i)=>`<option value="${i}">${esc(o)}</option>`).join("")}</select></label>`;
+  const years = ["2020","2021","2022","2023","2024","2025","2026","2027"];
+  $("filters").innerHTML = sel("des","Study design",M.DES)+sel("reg","Region",M.REG)+sel("fun","Funding",M.FUN)+sel("set","Setting",M.SET)+
+    sel("pop","Population",M.POP)+sel("size","Sample size",M.SIZE)+sel("dur","Follow-up",M.DUR)+
+    `<label>From year<select id="f-y0"><option value="">2020</option>${years.slice(1).map(y=>`<option>${y}</option>`).join("")}</select></label>`+
+    `<label>To year<select id="f-y1"><option value="">2027</option>${years.slice(0,-1).map(y=>`<option>${y}</option>`).join("")}</select></label>`+
+    `<label>Policy-level studies<select id="f-pol"><option value="1">Include</option><option value="0">Exclude (as in 2022)</option></select></label>`+
+    `<label>Search titles<input id="f-q" type="search" placeholder="e.g. jail, fentanyl, semaglutide"></label>`;
+  for (const k of Object.keys(F)) { const e = $("f-"+k); if (!e) continue;
+    e.addEventListener(k==="q"?"input":"change", () => { F[k] = e.value; page = 0; render(); }); }
+}
+function tabs(){
+  const b = [["All domains",-1,"var(--ink)"], ...M.DOM.map((d,i)=>[d,i,DCOL[i]])];
+  $("tabs").innerHTML = b.map(([l,i,c]) => `<button type="button" data-d="${i}" aria-pressed="${i===dom}"><span class="dot" style="background:${c}"></span>${esc(l)}</button>`).join("");
+  $("tabs").querySelectorAll("button").forEach(x => x.onclick = () => { dom = +x.dataset.d; page = 0;
+    document.documentElement.style.setProperty("--acc", dom<0 ? "var(--blue)" : DCOL[dom]); tabs(); render(); });
+}
+const POL = 26;
+function pass(r, ignoreSel){
+  if (dom >= 0 && !r[5].includes(dom)) return false;
+  if (F.des!=="" && r[8]!==+F.des) return false;
+  if (F.reg!=="" && r[11]!==+F.reg) return false;
+  if (F.fun!=="" && !r[13].includes(+F.fun)) return false;
+  if (F.set!=="" && !r[9].includes(+F.set)) return false;
+  if (F.pop!=="" && !r[10].includes(+F.pop)) return false;
+  if (F.size!=="" && r[14]!==+F.size) return false;
+  if (F.dur!=="" && r[15]!==+F.dur) return false;
+  if (F.y0 && +r[1] < +F.y0) return false;
+  if (F.y1 && +r[1] > +F.y1) return false;
+  if (F.pol==="0" && r[6].includes(POL)) return false;
+  if (F.q && !r[3].toLowerCase().includes(F.q.toLowerCase())) return false;
+  if (!ignoreSel) { if (selIv!==null && !r[6].includes(selIv)) return false; if (selOut!==null && !r[7].includes(selOut)) return false; }
+  return true;
+}
+function render(){
+  const base = D.filter(r => pass(r, true));
+  const cnt = M.IV.map(() => M.OUT.map(() => 0)), rowN = M.IV.map(()=>0);
+  for (const r of base) { for (const i of r[6]) { rowN[i]++; for (const o of r[7]) cnt[i][o]++; } }
+  const mx = Math.max(1, ...cnt.flat());
+  const cols = M.OUT.length;
+  let h = `<div style="grid-column:1"></div>` + M.OUT.map((o,j)=>`<div class="h${selOut===j?" on":""}" data-o="${j}" title="${esc(o)}">${esc(o)}</div>`).join("");
+  let grp = "";
+  M.IV.forEach((iv,i) => {
+    if (M.IVCLS[i] !== grp) { grp = M.IVCLS[i]; h += `<div class="grp">${esc(grp)}</div>`; }
+    h += `<div class="rl${selIv===i?" on":""}" data-i="${i}"><span>${esc(iv)}</span><em>${rowN[i].toLocaleString()}</em></div>`;
+    h += cnt[i].map((n,j) => { const s = n ? Math.max(5, Math.round(30*Math.sqrt(n/mx))) : 0;
+      return `<button type="button" class="c${selIv===i&&selOut===j?" sel":""}" data-i="${i}" data-o="${j}" aria-label="${esc(iv)} × ${esc(M.OUT[j])}: ${n} studies" title="${esc(iv)} × ${esc(M.OUT[j])}: ${n}">${n?`<i style="width:${s}px;height:${s}px;opacity:${(0.35+0.65*Math.sqrt(n/mx)).toFixed(2)}"></i>`:""}</button>`; }).join("");
+  });
+  const g = $("grid"); g.style.gridTemplateColumns = `minmax(230px,auto) repeat(${cols},34px)`; g.innerHTML = h;
+  const ls = [1, Math.round(mx/10), Math.round(mx/3), mx].filter((v,i,a)=>v>0&&a.indexOf(v)===i);
+  $("legend").innerHTML = "Studies per cell:" + ls.map(v=>{const s=Math.max(5,Math.round(30*Math.sqrt(v/mx)));return `<span><i style="width:${s}px;height:${s}px"></i>${v.toLocaleString()}</span>`}).join("");
+  const rows = base.filter(r => pass(r, false));
+  $("count").textContent = `${base.length.toLocaleString()} studies match the filters`;
+  $("selnote").textContent = selIv!==null||selOut!==null ? `· selected: ${[selIv!==null?M.IV[selIv]:"", selOut!==null?M.OUT[selOut]:""].filter(Boolean).join(" × ")} (${rows.length.toLocaleString()})` : "";
+  list(rows);
+}
+function list(rows){
+  window.__rows = rows;
+  const n = Math.max(1, Math.ceil(rows.length/PER)); page = Math.min(page, n-1);
+  $("listh").textContent = `Studies (${rows.length.toLocaleString()})`;
+  $("listnote").textContent = "Sorted newest first. Each title links to PubMed.";
+  $("studies").innerHTML = rows.slice(page*PER, page*PER+PER).map(r => `<li><a class="t" href="https://pubmed.ncbi.nlm.nih.gov/${esc(r[0])}/">${esc(r[3])}</a>
+    <div class="m">${esc(r[2])}${r[2]?" et al. · ":""}${esc(r[4])} · ${esc(r[1])} · ${esc(r[12])}${r[17]?` · n≈${Number(r[17]).toLocaleString()}`:""}</div>
+    <div class="tags"><span class="d">${esc(M.DES[r[8]])}</span>${r[5].map(d=>`<span style="border-color:${DCOL[d]}">${esc(M.DOM[d])}</span>`).join("")}${r[6].map(i=>`<span>${esc(M.IV[i])}</span>`).join("")}${r[7].slice(0,5).map(o=>`<span>${esc(M.OUT[o])}</span>`).join("")}</div></li>`).join("") || `<li class="muted">No studies match. Try clearing a filter.</li>`;
+  $("page").textContent = `Page ${page+1} of ${n}`;
+  $("prev").disabled = page===0; $("next").disabled = page>=n-1;
+}
+function csv(rows){
+  const q = v => `"${String(v ?? "").replace(/"/g,'""')}"`;
+  const hd = ["pmid","year","first_author","title","journal","domains","interventions","outcomes","design","settings","populations","country","funding","sample_size","follow_up","doi"];
+  return [hd.join(","), ...rows.map(r => [r[0],r[1],r[2],r[3],r[4],r[5].map(i=>M.DOM[i]).join("; "),r[6].map(i=>M.IV[i]).join("; "),
+    r[7].map(i=>M.OUT[i]).join("; "),M.DES[r[8]],r[9].map(i=>M.SET[i]).join("; "),r[10].map(i=>M.POP[i]).join("; "),r[12],
+    r[13].map(i=>M.FUN[i]).join("; "),M.SIZE[r[14]],M.DUR[r[15]],r[16]].map(q).join(","))].join("\n");
+}
+function compare(){
+  const has = (r, set) => r[6].some(i => set.includes(i));
+  const bup = [5,6].map(i=>i), iv = [["Methadone",754,r=>has(r,[0])],["Buprenorphine",499,r=>has(r,bup)],["Naltrexone",134,r=>has(r,[7])],
+    ["Naloxone (overdose)",null,r=>has(r,[9])],["Structured counseling",77,r=>has(r,[14])],["Contingency mgmt",61,r=>has(r,[15])],["Telehealth / digital",null,r=>has(r,[18,19])]];
+  const out = [["Heroin/opioid use",708,0],["Treatment retention",557,1],["Non-opioid drug use",368,3],["Withdrawal symptoms",250,4],["AEs/SAEs",202,8],
+    ["Psychological",186,9],["Attitudes / qualitative",156,10],["HIV/HCV",113,11],["Access / initiation",null,2],["Overdose",null,6],["Mortality",null,7]];
+  const ivn = iv.map(([l,o,f]) => [l,o,D.filter(f).length]), outn = out.map(([l,o,j]) => [l,o,D.filter(r=>r[7].includes(j)).length]);
+  const draw = (arr) => { const m = Math.max(...arr.flatMap(a=>[a[1]||0,a[2]]));
+    return arr.map(([l,o,n]) => `<div class="row"><div class="lab">${esc(l)}</div><div class="bars"><div class="o"><i style="width:${o?Math.max(1,o/m*100*0.82):0}%"></i>${o===null?"2022 count not reported":o.toLocaleString()}</div><div class="n"><i style="width:${Math.max(1,n/m*100*0.82)}%"></i>${n.toLocaleString()}</div></div></div>`).join(""); };
+  $("cmp-iv").innerHTML = draw(ivn); $("cmp-out").innerHTML = draw(outn);
+  const ys = {}; D.forEach(r => ys[r[1]] = (ys[r[1]]||0)+1);
+  const yk = Object.keys(ys).sort(), my = Math.max(...Object.values(ys));
+  $("trend").innerHTML = yk.map(y => `<div style="height:${ys[y]/my*100}%"><span>${ys[y]}</span><em>${esc(y)}</em></div>`).join("");
+}
+
+$("grid").addEventListener("click", e => {
+  const c = e.target.closest("[data-i],[data-o]"); if (!c) return;
+  const i = c.dataset.i!==undefined ? +c.dataset.i : null, o = c.dataset.o!==undefined ? +c.dataset.o : null;
+  if (c.classList.contains("c")) { const same = selIv===i && selOut===o; selIv = same?null:i; selOut = same?null:o; }
+  else if (i!==null) { selIv = selIv===i?null:i; selOut = null; } else { selOut = selOut===o?null:o; selIv = null; }
+  page = 0; render(); if (c.classList.contains("c")) $("list").scrollIntoView({behavior:"smooth"});
+});
+$("clear").onclick = () => { selIv = selOut = null; dom = -1; page = 0; for (const k of Object.keys(F)) { F[k] = k==="pol"?"1":""; const e=$("f-"+k); if(e) e.value = F[k]; }
+  document.documentElement.style.setProperty("--acc","var(--blue)"); tabs(); render(); };
+$("prev").onclick = () => { page--; list(window.__rows); $("listh").scrollIntoView(); };
+$("next").onclick = () => { page++; list(window.__rows); $("listh").scrollIntoView(); };
+$("copy").onclick = async () => { try { await navigator.clipboard.writeText(csv(window.__rows)); $("copied").textContent = `Copied ${window.__rows.length.toLocaleString()} rows.`; }
+  catch { $("copied").textContent = "Copy was blocked by the browser."; } };
+addEventListener("claude:export", e => e.detail.setRows("#studies", (window.__rows||[]).map(r => ({PMID:r[0], Year:r[1], Title:r[3], Journal:r[4],
+  Design:M.DES[r[8]], Interventions:r[6].map(i=>M.IV[i]).join("; "), Outcomes:r[7].map(i=>M.OUT[i]).join("; "), Country:r[12], Link:`https://pubmed.ncbi.nlm.nih.gov/${r[0]}/`}))));
+
+fetch("studies.json").then(r => r.json()).then(j => {
+  M = j.meta; D = j.rows.sort((a,b) => (+b[1]||0) - (+a[1]||0) || (+b[0]) - (+a[0]));
+  $("k-inc").textContent = D.length.toLocaleString();
+  $("k-rct").textContent = D.filter(r => M.DES[r[8]].startsWith("Randomized")).length.toLocaleString();
+  $("k-sr").textContent = D.filter(r => M.DES[r[8]].startsWith("Systematic")).length.toLocaleString();
+  tabs(); filters(); render(); compare();
+}).catch(() => { $("count").textContent = "The study data could not load. Reload the page to try again."; });
+}
+</script>
+</body>
+</html>
